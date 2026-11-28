@@ -5,12 +5,12 @@
 **Versi paket kasus:** U8 versi 1.0
 
 ## Identitas
-- Nama: [ISI NAMA]
-- NPM: [ISI NPM]
-- Kelas: [ISI KELAS]
+- Nama: Arneu Raysa
+- NPM: 2430430089
+- Kelas: A
 
 ## Teknologi
-- Node.js (disarankan versi 20 atau lebih baru)
+- ode.js v24.22.1
 - JavaScript ESM
 - `node:test` dan `node:assert/strict`
 - Tidak menggunakan dependensi eksternal atau database/jaringan nyata.
@@ -51,15 +51,16 @@ Unit yang diuji adalah fungsi `submitEnrollment`. Semua port (`idempotency`, `se
 - **Spy:** penghitung pemanggilan port untuk memeriksa tidak adanya efek samping ganda.
 
 ## Mutation testing
-Mutation yang diwajibkan adalah menghapus pemeriksaan fingerprint pada key yang telah digunakan. Lakukan hanya pada salinan/branch sementara:
-1. Buat branch `mutation-check`.
-2. Ubah `src/submitEnrollment.js` sehingga record sebelumnya langsung direplay tanpa membandingkan fingerprint.
-3. Jalankan `node --test --test-name-pattern="UT03"`.
-4. Pastikan UT03 gagal karena hasil seharusnya `IDEMPOTENCY_CONFLICT`, bukan hasil pertama.
-5. Simpan log dan kembalikan kode benar dengan `git switch main` (atau pulihkan file dari commit benar).
-6. Jalankan `npm test` lagi dan simpan log.
-
-Jangan mencatat mutation sebagai terdeteksi jika yang gagal hanya sintaks, import, atau setup.
+Mutation testing dilakukan untuk memastikan UT03 dapat mendeteksi kesalahan ketika pemeriksaan kesamaan fingerprint dihilangkan.
+Langkah yang dilakukan:
+1. Membuat salinan sementara file src/submitEnrollment.js sebagai cadangan.
+2. Menghilangkan pemeriksaan fingerprint pada record idempotency yang sudah digunakan.
+3. Menjalankan pengujian khusus UT03: node --test --test-name-pattern="UT03" test/submitEnrollment.test.js
+4. UT03 menghasilkan FAIL karena hasil aktual adalah OK dengan enrollmentId ENR001, sedangkan hasil yang diharapkan adalah IDEMPOTENCY_CONFLICT.
+5. Memulihkan kode dari file cadangan.
+6. Menjalankan kembali UT03 dan seluruh test menggunakan npm test.
+Hasil setelah pemulihan: UT03 berhasil dengan 1 pass dan 0 fail. Seluruh 13 test juga berhasil dijalankan kembali sebanyak dua kali dengan hasil 13 pass dan 0 fail.
+Mutation testing dilakukan menggunakan salinan file sementara pada branch latihan-tdd. Pengujian ini merupakan pengujian tambahan dan bukan bukti siklus Red–Green–Refactor.
 
 ## Catatan batasan
 Pemanggilan dalam tugas ini berlangsung berurutan. Unit test ini tidak membuktikan atomisitas transaksi maupun race condition pada storage ketika dua permintaan berjalan paralel.
